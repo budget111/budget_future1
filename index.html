@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бюджет будущего</title>
+<style>
+body{font-family:Arial,sans-serif;background:#eef3f8;margin:0}
+header{background:#155eef;color:white;padding:20px;text-align:center}
+.container{max-width:900px;margin:20px auto;background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.row{display:grid;grid-template-columns:220px 1fr 60px;gap:10px;align-items:center;margin:12px 0}
+input[type=range]{width:100%}
+button{padding:12px 20px;border:none;background:#155eef;color:white;border-radius:8px;font-size:16px;cursor:pointer}
+#result{margin-top:20px;padding:15px;background:#f3f8ff;border-radius:8px;white-space:pre-line}
+.good{color:green}.bad{color:#b00020}
+</style>
+</head>
+<body>
+<header>
+<h1>🏙️ БЮДЖЕТ БУДУЩЕГО</h1>
+<p>Распределите 100 млрд между сферами города</p>
+</header>
+<div class="container">
+<div id="sliders"></div>
+<h3 id="total"></h3>
+<button onclick="analyze()">Проанализировать</button>
+<div id="result"></div>
+</div>
+<script>
+const cats=[
+["🏫 Образование",20],
+["🏥 Медицина",20],
+["🚌 Транспорт",15],
+["🌳 Экология",10],
+["💻 Цифровизация",15],
+["🏠 ЖКХ",10],
+["👨‍👩‍👧 Соцподдержка",10]
+];
+const wrap=document.getElementById("sliders");
+cats.forEach((c,i)=>{
+wrap.innerHTML+=`<div class=row>
+<label>${c[0]}</label>
+<input type=range min=0 max=100 value=${c[1]} id=s${i} oninput=upd()>
+<span id=v${i}>${c[1]}</span>
+</div>`;
+});
+function upd(){
+let sum=0;
+cats.forEach((c,i)=>{let v=+document.getElementById("s"+i).value;document.getElementById("v"+i).textContent=v;sum+=v;});
+document.getElementById("total").textContent="Всего распределено: "+sum+" млрд / 100 млрд";
+}
+upd();
+function analyze(){
+let vals=cats.map((c,i)=>+document.getElementById("s"+i).value);
+let sum=vals.reduce((a,b)=>a+b,0);
+if(sum!=100){document.getElementById("result").innerHTML="<span class=bad>Сумма должна быть ровно 100 млрд.</span>";return;}
+let txt="🤖 Анализ ИИ\n\n";
+let score=50;
+if(vals[0]>=20){txt+="✅ Инвестиции в образование создают кадры будущего.\n";score+=8;}
+else txt+="❌ Недостаточное финансирование образования.\n";
+if(vals[1]>=15){txt+="✅ Система здравоохранения остается устойчивой.\n";score+=5;}
+else txt+="❌ Возможен рост очередей в больницах.\n";
+if(vals[2]>=20){txt+="✅ Улучшается транспортная сеть.\n";score+=8;}
+if(vals[3]>=15){txt+="✅ Город становится экологичнее.\n";score+=8;}
+if(vals[4]>=20){txt+="✅ Развитие ИИ и цифровых сервисов ускорится.\n";score+=10;}
+if(vals[5]>=10){txt+="✅ ЖКХ поддерживается на хорошем уровне.\n";score+=5;}
+if(vals[6]>=10){txt+="✅ Социальная защита населения сохранена.\n";score+=5;}
+score=Math.min(score,100);
+txt+="\nИндекс качества жизни: "+score+"%";
+document.getElementById("result").textContent=txt;
+}
+</script>
+</body>
+</html>
